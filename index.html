@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星序魔法 · 26 国，一张星图</title>
+<meta name="description" content="星序魔法：26 个国家节点，家宽与机房双池，国内直连、国外走代理。">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:#0a0c0b;color:#ece9e2;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;overflow:hidden}
+  #sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:20px 22px;pointer-events:none;z-index:3}
+  .brand{font-size:12px;letter-spacing:.5em;font-weight:500}
+  .brand small{display:block;margin-top:6px;font-size:10px;letter-spacing:.34em;color:#8a9189;font-weight:400}
+  .coord{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.14em;color:#8a9189;text-align:right;line-height:1.9}
+  .coord b{color:#9db8a4;font-weight:400}
+  .title{position:fixed;left:22px;bottom:118px;z-index:3;pointer-events:none}
+  .title h1{font-size:clamp(40px,7.5vw,88px);line-height:1.12;font-weight:300;letter-spacing:.14em}
+  .title h1 .g{color:#9db8a4}
+  .title p{margin-top:14px;font-size:13px;letter-spacing:.18em;color:#b6bab2}
+  .title p i{font-style:normal;color:#9db8a4}
+  #card{position:fixed;right:22px;bottom:118px;z-index:4;width:230px;border:1px solid rgba(236,233,226,.22);background:rgba(10,12,11,.55);backdrop-filter:blur(8px);padding:14px 16px 12px;transition:opacity .25s}
+  #card .cc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.3em;color:#9db8a4}
+  #card .name{font-size:24px;font-weight:400;letter-spacing:.18em;margin:6px 0 4px}
+  #card .meta{font-size:12px;color:#b6bab2;line-height:1.75}
+  #card .meta b{color:#ece9e2;font-weight:600}
+  footer{position:fixed;left:0;right:0;bottom:0;z-index:3;border-top:1px solid rgba(236,233,226,.12);background:rgba(10,12,11,.55);backdrop-filter:blur(10px);display:flex;flex-wrap:wrap;gap:6px 26px;padding:13px 22px calc(13px + env(safe-area-inset-bottom));font-size:11.5px;letter-spacing:.12em;color:#b6bab2}
+  footer b{color:#ece9e2;font-weight:600}
+  footer .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+  .hint{position:fixed;top:86px;left:22px;z-index:3;font-size:11px;letter-spacing:.24em;color:#6d746c;pointer-events:none}
+  @media (max-width:640px){
+    header{padding:16px 18px}
+    .coord{display:none}
+    .hint{top:74px;left:18px}
+    .title{left:18px;bottom:196px}
+    .title p{font-size:12px;letter-spacing:.12em}
+    #card{right:18px;left:18px;width:auto;bottom:104px;padding:11px 14px 9px}
+    #card .name{font-size:21px;display:inline-block;margin-right:10px}
+    #card .meta{display:inline}
+    footer{gap:4px 16px;padding:11px 18px calc(11px + env(safe-area-inset-bottom));font-size:11px}
+  }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="vignette"></div>
+
+<header>
+  <div class="brand">星序魔法<small>STARSEQ · GLOBAL ROUTES</small></div>
+  <div class="coord">NODES <b>26</b> · COUNTRIES <b>16</b><br>RESIDENTIAL 12 / DATACENTER 14</div>
+</header>
+<div class="hint">触摸任意一颗星</div>
+
+<div class="title">
+  <h1>26 国，<br>一张<span class="g">星图</span>。</h1>
+  <p>家宽与机房双池 · 国内直连 · 国外走代理 <i>— 指哪打哪</i></p>
+</div>
+
+<div id="card">
+  <div class="cc" id="c-code">JP · 35.7°N 139.7°E</div>
+  <div class="name" id="c-name">日本</div>
+  <div class="meta" id="c-meta"><b>家宽 + 机房</b> 双池在位<br>慢了自动切，不用你管</div>
+</div>
+
+<footer>
+  <span><span class="dot" style="background:#9db8a4"></span><b>家宽</b> 真人宽带出口</span>
+  <span><span class="dot" style="background:#ece9e2"></span><b>机房</b> 带宽大、稳</span>
+  <span><b>自动测速切换</b> 坏线自己换</span>
+  <span>小火箭 / Clash / v2rayNG / NekoBox 全平台</span>
+</footer>
+
+<script>
+(function(){
+  // 26 个节点：[代码, 国家, 经度, 纬度, 类型]  类型 r=家宽 d=机房
+  var NODES=[
+    ["US","美国",-98,39,"r"],["JP","日本",139.7,35.7,"r"],["KR","韩国",127,37.5,"r"],
+    ["TW","台湾",121,23.7,"r"],["HK","香港",114.2,22.3,"r"],["SG","新加坡",103.8,1.35,"r"],
+    ["GB","英国",-0.12,51.5,"r"],["DE","德国",13.4,52.5,"r"],["CA","加拿大",-106,56,"r"],
+    ["AU","澳大利亚",133,-27,"r"],["RU","俄罗斯",90,60,"r"],["TH","泰国",101,15.9,"r"],
+    ["US","美国",-87,41,"d"],["JP","日本",135.5,34.7,"d"],["KR","韩国",129,35.2,"d"],
+    ["HK","香港",114.5,22.6,"d"],["SG","新加坡",104.2,1.6,"d"],["TW","台湾",120.2,22.6,"d"],
+    ["GB","英国",-2.2,53.5,"d"],["DE","德国",8.7,50.1,"d"],["FR","法国",2.35,48.9,"d"],
+    ["CA","加拿大",-79.4,43.7,"d"],["AU","澳大利亚",151,-33.9,"d"],["NL","荷兰",4.9,52.4,"d"],
+    ["RO","罗马尼亚",26.1,44.4,"d"],["IT","意大利",12.5,41.9,"d"]
+  ];
+  // 航线：连成一张网（索引对）
+  var ROUTES=[[0,8],[8,12],[12,20],[0,20],[20,6],[6,18],[18,21],[21,7],[7,19],[19,23],[23,25],[25,10],
+    [10,1],[1,2],[2,3],[3,4],[4,5],[5,11],[11,3],[1,13],[13,14],[14,15],[15,16],[16,17],[4,15],
+    [5,16],[9,22],[22,5],[0,1],[6,0],[7,10],[2,14],[3,17],[12,6],[18,7],[24,23],[24,25],[24,10]];
+  var canvas=document.getElementById("sky"),ctx=canvas.getContext("2d");
+  var W,H,DPR,stars=[],pts=[],active=1,hover=-1,t0=performance.now();
+  // 固定种子星点，每次打开同一片星空
+  var seed=20261216;
+  function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    W=window.innerWidth;H=window.innerHeight;
+    canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+    seed=20261216;stars=[];
+    for(var i=0;i<170;i++)stars.push({x:rnd()*W,y:rnd()*H,r:rnd()*.8+.2,a:.12+rnd()*.5,p:rnd()*6.28});
+    layout();
+  }
+  function layout(){
+    // 经纬度投影到屏幕，留出标题与底栏空间
+    var padX=W<640?26:70, top=H<640?110:96, bot=H<640?300:190;
+    pts=NODES.map(function(n){
+      var x=padX+(n[2]+180)/360*(W-padX*2);
+      var y=top+(72-n[3])/(72+42)*Math.max(H-top-bot,180);
+      return{x:x,y:y};
+    });
+  }
+  function arc(a,b,bend){
+    var mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    var dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+    return{x:mx-dy/d*d*bend,y:my+dx/d*d*bend};
+  }
+  function draw(now){
+    var t=(now-t0)/1000;
+    ctx.clearRect(0,0,W,H);
+    // 星点
+    for(var i=0;i<stars.length;i++){var s=stars[i];
+      ctx.globalAlpha=s.a*(0.72+0.28*Math.sin(t*1.4+s.p));
+      ctx.fillStyle="#d9ecdf";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.29);ctx.fill();}
+    ctx.globalAlpha=1;
+    // 航线逐条亮起 + 流动虚线
+    for(var r=0;r<ROUTES.length;r++){
+      var a=pts[ROUTES[r][0]],b=pts[ROUTES[r][1]];
+      var born=Math.min(Math.max((t-r*0.16)/1.8,0),1); born=born*born*(3-2*born);
+      if(born<=0)continue;
+      var c=arc(a,b,0.16);
+      var hot=(ROUTES[r][0]===active||ROUTES[r][1]===active);
+      ctx.strokeStyle=hot?"rgba(196,214,199,.75)":"rgba(190,198,190,.16)";
+      ctx.lineWidth=hot?.9:.6;
+      ctx.setLineDash([1,6]);ctx.lineDashOffset=-t*(hot?9:4);
+      ctx.beginPath();ctx.moveTo(a.x,a.y);
+      // 只画已亮起的那一段
+      var steps=26,lim=Math.floor(steps*born);
+      for(var k=1;k<=lim;k++){var u=k/steps;
+        var x=(1-u)*(1-u)*a.x+2*(1-u)*u*c.x+u*u*b.x;
+        var y=(1-u)*(1-u)*a.y+2*(1-u)*u*c.y+u*u*b.y;
+        ctx.lineTo(x,y);}
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // 节点星
+    for(var n=0;n<pts.length;n++){
+      var p=pts[n],res=NODES[n][4]==="r",isA=n===active;
+      var pulse=isA?1+0.14*Math.sin(t*1.6):1;
+      if(isA){ctx.strokeStyle="rgba(196,214,199,.4)";ctx.lineWidth=1;
+        ctx.beginPath();ctx.arc(p.x,p.y,13*pulse,0,6.29);ctx.stroke();
+        ctx.beginPath();ctx.arc(p.x,p.y,21*pulse,0,6.29);
+        ctx.strokeStyle="rgba(196,214,199,.13)";ctx.stroke();}
+      ctx.fillStyle=res?"#9db8a4":"#ece9e2";
+      
+      ctx.beginPath();ctx.arc(p.x,p.y,(isA?3.2:2.1)*pulse,0,6.29);ctx.fill();
+      
+      if(isA||n===hover){
+        ctx.fillStyle="#ece9e2";ctx.font="400 12px -apple-system,'PingFang SC',sans-serif";
+        ctx.textAlign="center";ctx.fillText(NODES[n][1],p.x,p.y-20);
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  var codeEl=document.getElementById("c-code"),nameEl=document.getElementById("c-name"),metaEl=document.getElementById("c-meta");
+  function fmtLat(v){return Math.abs(v).toFixed(1)+"°"+(v>=0?"N":"S")}
+  function fmtLon(v){return Math.abs(v).toFixed(1)+"°"+(v>=0?"E":"W")}
+  function select(i){
+    active=i;var n=NODES[i];
+    var both=NODES.some(function(m,j){return j!==i&&m[0]===n[0]&&m[4]!==n[4]});
+    codeEl.textContent=n[0]+" · "+fmtLat(n[3])+" "+fmtLon(n[2]);
+    nameEl.textContent=n[1];
+    metaEl.innerHTML="<b>"+(both?"家宽 + 机房 双池在位":(n[4]==="r"?"家宽池 · 真人宽带出口":"机房池 · 带宽大、稳"))+"</b><br>慢了自动切，不用你管";
+  }
+  function nearest(x,y){
+    var best=-1,bd=1e9;
+    for(var i=0;i<pts.length;i++){var dx=pts[i].x-x,dy=pts[i].y-y,d=dx*dx+dy*dy;
+      if(d<bd){bd=d;best=i}}
+    return bd<90*90?best:-1;
+  }
+  var lastTouch=0;
+  canvas.addEventListener("pointermove",function(e){
+    var i=nearest(e.clientX,e.clientY);hover=i;
+    if(i>=0&&e.pointerType==="mouse")select(i);
+  });
+  canvas.addEventListener("pointerdown",function(e){
+    lastTouch=Date.now();
+    var i=nearest(e.clientX,e.clientY);
+    if(i>=0)select(i);
+  });
+  // 没人碰时，星图自己巡游
+  setInterval(function(){
+    if(Date.now()-lastTouch>6000)select((active+1)%NODES.length);
+  },4600);
+  window.addEventListener("resize",resize);
+  resize();select(1);requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
